@@ -1,25 +1,54 @@
-import logo from './logo.svg';
-import './App.css';
+import FilterableProductTable from "./components/FilterableProductTable";
+import AddItemForm from "./components/AddItemForm";
+import { useState, useEffect } from "react";
+import { v4 as uuidv4 } from "uuid";
 
-function App() {
+const App = () => {
+  const [products, setProducts] = useState(() => {
+    const savedProducts = localStorage.getItem("groceryList");
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+
+  const [checked, setChecked] = useState(false);
+  const [filterText, setFilterText] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("groceryList", JSON.stringify(products));
+  }, [products]);
+
+  const handleAddItem = (newItem) => {
+    setProducts([...products, { ...newItem, id: uuidv4() }]);
+  };
+
+  const handleDeleteItem = (idToDelete) => {
+    setProducts(products.filter((item) => item.id !== idToDelete));
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "flex-start",
+        gap: "40px",
+        padding: "50px",
+        minHeight: "100vh",
+        backgroundColor: "#f4f7f6",
+        boxSizing: "border-box",
+      }}
+    >
+      <AddItemForm onAddItem={handleAddItem} />
+
+      <FilterableProductTable
+        data={products}
+        checked={checked}
+        setChecked={setChecked}
+        filterText={filterText}
+        setFilterText={setFilterText}
+        onDelete={handleDeleteItem}
+      />
     </div>
   );
-}
+};
 
 export default App;
